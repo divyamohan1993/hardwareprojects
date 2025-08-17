@@ -1,0 +1,4 @@
+".\Objects\STARTUP.obj",
+".\Objects\lcdinterfacing.obj" 
+TO ".\Objects\lcdinterfacing" 
+PRINT(".\Listings\lcdinterfacing.m51")

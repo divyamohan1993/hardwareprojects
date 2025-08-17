@@ -1,0 +1,116 @@
+C51 COMPILER V9.60.7.0   LCDINTERFACING                                                    12/04/2023 11:31:17 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE LCDINTERFACING
+OBJECT MODULE PLACED IN .\Objects\lcdinterfacing.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE lcdinterfacing.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Lis
+                    -tings\lcdinterfacing.lst) TABS(2) OBJECT(.\Objects\lcdinterfacing.obj)
+
+line level    source
+
+   1          #include <reg51.h>
+   2          
+   3          // Define control pins
+   4          sbit registerSelect = P1^0;
+   5          sbit readWrite = P1^1;
+   6          sbit enable = P1^2;
+   7          
+   8          // Function declarations
+   9          void delay(unsigned int milliseconds);
+  10          void sendCommand(unsigned char command);
+  11          void sendData(unsigned char Data);
+  12          void scroller (unsigned int scroll);
+  13          void displayLine(const unsigned char *text, unsigned char position);
+  14          
+  15          // Array of pointers to strings stored in ROM
+  16          const unsigned char code * const displayText[] = {
+  17              "  CSU1075 - CO  ",
+  18              "By Dr. BB Sharma",
+  19              "Project Work for",
+  20              "https://dmj.one ",
+  21              "  Visit us for  ",
+  22              "more educational",
+  23              "    contents.   ",
+  24              " See you there! ",
+  25              "  Thankyou for  ",
+  26              "  visiting us.  ",
+  27              "https://dmj.one ",
+  28          };
+  29          
+  30          // Array of LCD line addresses
+  31          const unsigned char lineAddresses[] = {0x80, 0xC0, 0x90, 0xD0};
+  32          
+  33          void main(void)
+  34          {
+  35   1          unsigned char i;
+  36   1          sendCommand(0x38); // Initialize LCD
+  37   1          sendCommand(0x0C); // Display ON, Cursor OFF
+  38   1          sendCommand(0x01); // Clear display
+  39   1          sendCommand(0x06); // Entry mode set: Increment cursor
+  40   1        
+  41   1          // Display each line from the array
+  42   1          for (i = 0; i < sizeof(displayText) / sizeof(displayText[0]); i++) {
+  43   2              displayLine(displayText[i], lineAddresses[i % 4]);
+  44   2              if (i % 4 == 3) { // After every 4 lines, pause and clear display
+  45   3                  delay(200);
+  46   3                  sendCommand(0x01);
+  47   3              }     
+  48   2          }  
+  49   1        
+  50   1          while(1) {
+  51   2              scroller (0x18); // 0x18 = left || 0x1C = Scroll right        
+  52   2          }
+  53   1      }
+  54          
+C51 COMPILER V9.60.7.0   LCDINTERFACING                                                    12/04/2023 11:31:17 PAGE 2   
+
+  55          void displayLine(unsigned char *text, unsigned char position) {
+  56   1          unsigned int i;
+  57   1          sendCommand(position); // Set cursor position
+  58   1          for (i = 0; text[i] != '\0'; i++)
+  59   1              sendData(text[i]);
+  60   1      }
+  61          
+  62          void scroller (unsigned int scroll) {
+  63   1          unsigned int i; 
+  64   1          for(i = 0; i < 16; i++) {
+  65   2             sendCommand(scroll);
+  66   2             delay(30);
+  67   2          }
+  68   1      }
+  69          
+  70          void delay(unsigned int milliseconds) {
+  71   1          unsigned int i, j;
+  72   1          enable = 1;
+  73   1          for (i = 0; i < milliseconds; i++)
+  74   1              for (j = 0; j < 1275; j++);
+  75   1          enable = 0;
+  76   1      }
+  77          
+  78          void sendCommand(unsigned char command) {
+  79   1          registerSelect = 0;
+  80   1          readWrite = 0;
+  81   1          P2 = command;
+  82   1          delay(20);
+  83   1      }
+  84          
+  85          void sendData(unsigned char Data) {
+  86   1          registerSelect = 1;
+  87   1          readWrite = 0;
+  88   1          P2 = Data;
+  89   1          delay(1);
+  90   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    238    ----
+   CONSTANT SIZE    =    170    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     26      10
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
